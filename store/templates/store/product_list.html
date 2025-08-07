@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Listing</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+
+<h2 class="mb-4">Product Listing</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="text" name="q" class="form-control col" placeholder="Search name or brand" value="{{ query }}">
+    <input type="number" step="0.01" name="min_price" class="form-control col" placeholder="Min price" value="{{ min_price }}">
+    <input type="number" step="0.01" name="max_price" class="form-control col" placeholder="Max price" value="{{ max_price }}">
+    <select name="available" class="form-select col">
+        <option value="">All</option>
+        <option value="1" {% if available == '1' %}selected{% endif %}>Available</option>
+        <option value="0" {% if available == '0' %}selected{% endif %}>Unavailable</option>
+    </select>
+    <button type="submit" class="btn btn-primary col">Search</button>
+</form>
+
+<p><strong>Total Results:</strong> {{ total_results }}</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Name</th><th>Brand</th><th>Price</th><th>Available</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.brand }}</td>
+            <td>${{ product.price }}</td>
+            <td>{{ product.is_available }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No products found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<nav>
+  <ul class="pagination">
+    {% if products.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}{% if min_price %}min_price={{ min_price }}&{% endif %}{% if max_price %}max_price={{ max_price }}&{% endif %}{% if available %}available={{ available }}&{% endif %}page={{ products.previous_page_number }}">Previous</a></li>
+    {% endif %}
+
+    <li class="page-item disabled"><a class="page-link">Page {{ products.number }} of {{ products.paginator.num_pages }}</a></li>
+
+    {% if products.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}{% if min_price %}min_price={{ min_price }}&{% endif %}{% if max_price %}max_price={{ max_price }}&{% endif %}{% if available %}available={{ available }}&{% endif %}page={{ products.next_page_number }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+</body>
+</html>
